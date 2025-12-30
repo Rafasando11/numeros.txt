@@ -1,0 +1,58 @@
+# ==============================================================================
+# Proyecto: Procesamiento de Estadísticos y Transformación de Datos
+# Objetivo: Leer números, calcular estadísticos y aplicar funciones de la familia apply
+# ==============================================================================
+
+# 1. LECTURA Y MANEJO DE ERRORES (Peso: 30)
+# Función personalizada para leer el archivo con validación de existencia.
+leer_numeros <- function(nombre_fichero) {
+  # Verificar existencia del archivo
+  if (!file.exists(nombre_fichero)) {
+    # Detener ejecución con mensaje claro si no existe
+    stop("Error: El archivo '", nombre_fichero, "' no se encuentra en el directorio de trabajo.")
+  }
+  
+  # Leer los datos y convertir a vector de enteros
+  datos <- read.table(nombre_fichero)
+  vector_numeros <- as.integer(datos$V1)
+  return(vector_numeros)
+}
+
+# 2. IMPLEMENTACIÓN DE FUNCIONES Y VECTORIZACIÓN (Peso: 25)
+# Llamada a la función de lectura
+numeros <- leer_numeros("numeros.txt")
+
+# Cálculo de estadísticos mediante funciones vectorizadas
+media   <- mean(numeros)
+mediana <- median(numeros)
+desv_est <- sd(numeros)
+
+# 3. USO DE ESTRUCTURAS DE CONTROL Y CONDICIONALES (Peso: 25)
+# Verificar la variabilidad de los datos basándose en la desviación estándar
+if (desv_est > 10) {
+  mensaje_variabilidad <- "Aviso: Existe una alta variabilidad en los datos (Desviación Estándar > 10)."
+  message(mensaje_variabilidad)
+} else {
+  mensaje_variabilidad <- "La variabilidad de los datos es normal."
+}
+
+# 4. APLICACIÓN DE FUNCIONES DE LA FAMILIA APPLY (Peso: 20)
+# Uso de sapply() para calcular el cuadrado de cada elemento de forma eficiente
+cuadrados <- sapply(numeros, function(x) x^2)
+
+# 5. ESCRITURA DE RESULTADOS
+# Generar el archivo resultados.txt con formato organizado
+archivo_salida <- "resultados.txt"
+con <- file(archivo_salida, open = "wt")
+
+writeLines("=== RESUMEN DE RESULTADOS ===", con)
+writeLines(paste("Media:", round(media, 2)), con)
+writeLines(paste("Mediana:", mediana), con)
+writeLines(paste("Desviación Estándar:", round(desv_est, 2)), con)
+writeLines(mensaje_variabilidad, con)
+writeLines("\n=== CUADRADOS DE LOS NÚMEROS ===", con)
+writeLines(paste(cuadrados, collapse = ", "), con)
+
+# Cerrar la conexión del archivo
+close(con)
+print(paste("Proceso finalizado. Resultados guardados en:", archivo_salida))
